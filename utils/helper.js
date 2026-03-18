@@ -56,28 +56,43 @@ export function calculateTotals(items) {
 }
 
 export function createOrderDocument(orderData, orderId, totals) {
-    return {
-        orderId,
-        customerName: orderData.customerName.trim(),
-        customerPhone: orderData.customerPhone.trim(),
-        customerAddress: orderData.customerAddress.trim(),
-        items: orderData.items,
-        subtotal: totals.subtotal,
-        tax: totals.tax,
-        deliveryFee: totals.deliveryFee,
-        totalAmount: totals.totalAmount,
-        specialNotes: orderData.specialNotes || '',
-        paymentMethod: orderData.paymentMethod || 'cash',
-        paymentStatus: 'pending',
-        status: 'pending',
-        statusHistory: [{
-            status: 'pending',
-            timestamp: new Date(),
-            by: 'customer',
-            note: 'Order placed'
-        }],
-        estimatedTime: null,
-        createdAt: new Date(),
-        updatedAt: new Date()
-    };
+  return {
+    orderId,
+    customerName: orderData.customerName.trim(),
+    customerPhone: orderData.customerPhone.trim(),
+    customerAddress: orderData.customerAddress.trim(),
+    items: orderData.items,
+    subtotal: totals.subtotal,
+    tax: totals.tax,
+    deliveryFee: totals.deliveryFee,
+    totalAmount: totals.totalAmount,
+    specialNotes: orderData.specialNotes || "",
+    paymentMethod: orderData.paymentMethod || "cash",
+    paymentStatus: "pending",
+    status: "pending",
+    statusHistory: [
+      {
+        status: "pending",
+        timestamp: new Date(),
+        by: "customer",
+        note: "Order placed",
+      },
+    ],
+    estimatedTime: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+}
+
+export function isValidStatusTransition(currentStatus, newStatus) {
+  const validTransitions = {
+    pending: ["confirmed", "cancelled"],
+    confirmed: ["preparing", "cancelled"],
+    preparing: ["ready", "cancelled"],
+    ready: ["out_for_delivery", "cancelled"],
+    out_for_delivery: ["delivered"],
+    delivered: [],
+    cancelled: [],
+  };
+  return validTransitions[currentStatus]?.includes(newStatus) || false;
 }
